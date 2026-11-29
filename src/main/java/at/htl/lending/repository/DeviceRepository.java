@@ -1,28 +1,41 @@
 package at.htl.lending.repository;
 
 import at.htl.lending.dao.Dao;
+import at.htl.lending.dao.InMemoryDao;
 import at.htl.lending.model.Device;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
 import java.util.Optional;
 
 // TODO (Aufgabe 3): @ApplicationScoped + privates Feld Dao<Device> + Konstruktor-Injection
 // des INTERFACES (Feld-Injection mit @Inject ist gleichwertig)
+@ApplicationScoped
 public class DeviceRepository {
 
-    public List<Device> findAll() {
-        throw new UnsupportedOperationException("TODO: delegieren");
+    private final Dao<Device> dao;
+
+    public DeviceRepository(Dao<Device> dao) {
+        this.dao = dao;
     }
 
-    public Optional<Device> findById(long id) {
-        throw new UnsupportedOperationException("TODO: delegieren");
+    public List<Device> findAll() { //TODO: delegieren
+        return dao.findAll();
     }
 
-    public List<Device> findByType(String type) {
-        throw new UnsupportedOperationException("TODO: findAll().stream(), equalsIgnoreCase-Filter, toList()");
+    public Optional<Device> findById(long id) { //TODO: delegieren
+        return dao.findById(id);
     }
 
-    public Optional<Device> save(Device device) {
-        throw new UnsupportedOperationException("TODO: id == null -> insert, sonst update");
+    public List<Device> findByType(String type) { //TODO: findAll().stream(), equalsIgnoreCase-Filter, toList()
+        return dao.findAll().stream()
+                .filter(device -> device.type().equalsIgnoreCase(type))
+                .toList();
+    }
+
+    public Optional<Device> save(Device device) { //TODO: id == null -> insert, sonst update
+        return device.id() == null
+                ? Optional.of(dao.insert(device))
+                : dao.update(device);
     }
 }

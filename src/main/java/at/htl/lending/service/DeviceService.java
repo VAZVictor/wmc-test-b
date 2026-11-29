@@ -2,26 +2,46 @@ package at.htl.lending.service;
 
 import at.htl.lending.model.Device;
 import at.htl.lending.repository.DeviceRepository;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
 
 // TODO (Aufgabe 3): @ApplicationScoped + privates Feld DeviceRepository + Konstruktor-Injection.
 // ACHTUNG: kein HTTP / keine Statuscodes hier (-3 Punkte)!
+@ApplicationScoped
 public class DeviceService {
 
-    public List<Device> list(String type) {
-        throw new UnsupportedOperationException("TODO: null oder blank -> findAll(), sonst findByType(...)");
+    private final DeviceRepository repository;
+
+    public DeviceService(DeviceRepository repository) {
+        this.repository = repository;
     }
 
-    public Device get(long id) {
-        throw new UnsupportedOperationException("TODO: findById(...).orElseThrow(() -> new DeviceNotFoundException(id))");
+    public List<Device> list(String type) { //TODO: null oder blank -> findAll(), sonst findByType(...)
+        return type == null || type.isBlank()
+                ? repository.findAll()
+                : repository.findByType(type);
     }
 
-    public Device create(Device device) {
-        throw new UnsupportedOperationException("TODO: id und lentTo vom Client IGNORIEREN (null), dann save");
+    public Device get(long id) { //TODO: findById(...).orElseThrow(() -> new DeviceNotFoundException(id))
+        return repository.findById(id).orElseThrow(() -> new DeviceNotFoundException(id));
     }
 
-    public Device lend(long id, String pupil) {
-        throw new UnsupportedOperationException("TODO: get(id); lentTo != null -> AlreadyLentException; sonst withLentTo(pupil) + save");
+    public Device create(Device device) { //TODO: id und lentTo vom Client IGNORIEREN (null), dann save
+        return new Device(null, device.name(), device.type(), device.condition(), null);
+    }
+
+    public Device lend(long id, String pupil) { //TODO: get(id); lentTo != null -> AlreadyLentException; sonst withLentTo(pupil) + save
+        Device device = get(id);
+
+        if(device.lentTo().equals(pupil)) {
+            throw new AlreadyLentException(id);
+        }
+
+        return repository.save(device.withLentTo(device.lentTo())).orElseThrow();
+
+//        return !device.lentTo().equals(pupil)
+//                ? throw new AlreadyLentException(id)
+//                : repository.save(device.withLentTo(device.lentTo())).orElseThrow();
     }
 }
